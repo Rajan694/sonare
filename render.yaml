@@ -4,9 +4,10 @@
 #   sonare-web    static site from Rajan694/sonare-frontend/desktop -> sonare.vip
 #   sonare-cache  Key Value (Redis) for the API's cache and rate limits
 #
-# Not here: Postgres is on Neon (DATABASE_URL), and Piped runs at home behind Tailscale
-# Funnel (PIPED_API_URL + PIPED_KEY). Both deploy from `main` once that commit's GitHub
-# checks pass, so merging generic-branch into main is the release. See docs/DEPLOYMENT.md.
+# Not here: Postgres is on Neon (DATABASE_URL), and Piped runs on phones (sonare-piped-host),
+# each behind its own Tailscale Funnel address. The phones register with the API (PIPED_KEY);
+# PIPED_API_URL is off, so there is no other fallback. Both services deploy from `main` once that
+# commit's GitHub checks pass. See docs/DEPLOYMENT.md.
 # Schema: https://render.com/schema/render.yaml.json
 
 services:
@@ -57,8 +58,9 @@ services:
         value: Sonare <no-reply@sonare.vip>
       - key: RESEND_API_KEY
         sync: false
+      # Phones only: no fallback Piped beyond the registered phones (see sonare-piped-host).
       - key: PIPED_API_URL
-        value: https://sonare-piped.tailb61775.ts.net
+        value: "off"
       - key: PIPED_KEY
         sync: false
       - key: RELEASES_REPO

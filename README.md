@@ -53,8 +53,8 @@ Android app can also fetch YouTube directly (youtubei.js), and fall back to the 
 
 | Where                      | Sonare API                | Database / cache                 | Piped                                           |
 | -------------------------- | ------------------------- | -------------------------------- | ----------------------------------------------- |
-| Development (your machine) | `localhost:3010`          | local Postgres 17 + Redis 7      | Docker on `localhost:8090` / `8091`             |
-| Production                 | Render (`api.sonare.vip`) | Neon Postgres + Render Key Value | Docker at home, published with Tailscale Funnel |
+| Development (your machine) | `localhost:3010`          | local Postgres 17 + Redis 7      | a hosting phone's Funnel address (or local Docker) |
+| Production                 | Render (`api.sonare.vip`) | Neon Postgres + Render Key Value | Android phones ([sonare-piped-host](sonare-piped-host/README.md)), each published with Tailscale Funnel |
 
 Piped runs on a home connection because YouTube blocks datacenter IPs.
 

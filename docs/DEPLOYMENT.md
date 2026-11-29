@@ -6,8 +6,8 @@ How Sonare runs in production and how a change gets there.
 Android / Linux / Windows apps ──┐                         ┌─► Neon Postgres (Singapore)
 web: sonare.vip (Render static) ─┼─► api.sonare.vip ───────┼─► Render Key Value (cache)
                                  │   (Render, Docker, free) ├─► Resend (account email)
-                                 │                          └─► Piped at home, through Tailscale
-                                 │                              Funnel (key-checked gate)
+                                 │                          └─► Piped on Android phones, each behind
+                                 │                              its own Tailscale Funnel address
 GitHub Releases ◄── tag vX.Y.Z ──┘ (apps' downloads and update check)
 ```
 
@@ -17,8 +17,7 @@ GitHub Releases ◄── tag vX.Y.Z ──┘ (apps' downloads and update check
 | Web `sonare-web`      | Render static site (CDN), free          | `render.yaml`                                |
 | Cache `sonare-cache`  | Render Key Value, free (memory only)    | `render.yaml`                                |
 | Database              | Neon project `sonare`, branch `production` | migrations run on every API start        |
-| Piped                 | this machine, Docker + Tailscale Funnel | `sonare-piped-backend/funnel.sh` (`.ps1`)    |
-| Piped on phones       | Android phones in Termux, each with its own Funnel address | `sonare-piped-host` (see 6b) |
+| Piped                 | Android phones in Termux, each with its own Funnel address | `sonare-piped-host` (see 6) |
 | App builds            | GitHub Releases of `Rajan694/sonare`    | `.github/workflows/release.yml`              |
 
 ## How a change reaches production
@@ -94,42 +93,28 @@ verified, Resend refuses to send from `no-reply@sonare.vip` and verification / r
 The migrations create `admin@sonare.dev` with the development password. Sign in at
 `https://sonare.vip/admin` right after the first deploy and change it under **Account**.
 
-### 6. Piped at home
+### 6. Piped on phones
 
-Piped has to be up for the web app and for the apps' fallback:
-
-```bash
-./update.sh prod                 # pull, start Piped, republish it with Funnel
-loginctl enable-linger "$USER"   # keep Tailscale running after you log out
-```
-
-On Windows it's `.\update.ps1 prod` (Funnel through `funnel.ps1` and the Tailscale app). Every
-5 minutes a timer (a scheduled task on Windows) checks each Funnel relay address and restarts
-Tailscale if one stops answering; see `sonare-piped-backend/README.md`.
-
-`PIPED_API_URL` in `render.yaml` is `https://sonare-piped.tailb61775.ts.net`; change it there
-if the Funnel name ever changes.
-
-### 6b. Piped on a phone
-
-Phones can host Piped instead of this machine, from any network, with no root:
-[`sonare-piped-host`](../sonare-piped-host/docs/HOSTING-PHONE.md).
+Piped runs only on phones: [`sonare-piped-host`](../sonare-piped-host/README.md). They need no
+root and can be on any network. The PC setup in `sonare-piped-backend` (Docker + `funnel.sh`) was
+retired from production on 2026-11-29.
 
 - **Each phone has its own Funnel address**, `https://sonare-host-<name>.tailb61775.ts.net`.
 - **Phones tell the backend about themselves.** They send signed `register`, `claim` and
-  `release` requests to `/api/v1/piped-hosts/*`, signed with the same `PIPED_KEY`. They send
-  them only when their state changes, so the free instance can still sleep.
+  `release` requests to `/api/v1/piped-hosts/*`, signed with the same `PIPED_KEY`. They send them
+  only when their state changes, so the free instance can still sleep.
 - **How the backend picks a host:**
   1. the active phone;
   2. healthy standby phones, unmetered first, then by priority;
-  3. `PIPED_API_URL`, this machine, as the last fallback.
+  3. with `PIPED_API_URL=off` (as in `render.yaml`), the phones marked down, active first.
 
-  A URL saved on the admin page overrides all of this, so leave it empty.
+  With no phone at all, Piped is unavailable. Keep a second phone on standby, ideally on another
+  network. A URL saved on the admin page overrides all of this, so leave it empty.
 - **Moving to another phone:** press Connect on the new one. It claims, and the old one is
   released.
-- **Nothing in `render.yaml` changes.** The backend checks each phone's `/healthcheck` every
-  60 s while it's awake. `/api/v1/healthz` names the current host (`pipedHost`), and the admin
-  API lists them at `/api/v1/admin/piped-hosts`.
+- **Watching them:** the backend checks each phone's `/healthcheck` every 60 s while it's awake.
+  `/api/v1/healthz` names the current host (`pipedHost`: a phone, or `none`), and the admin page
+  (**Piped hosts**) shows and controls every phone.
 
 ### 7. Release signing secrets
 

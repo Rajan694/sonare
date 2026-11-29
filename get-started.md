@@ -8,16 +8,17 @@ it. Linux commands are for Ubuntu / Debian; Windows commands are for PowerShell 
 
 | Part                    | Folder                  | Runs on                    | Port(s)                       |
 | ----------------------- | ----------------------- | -------------------------- | ----------------------------- |
-| Piped (YouTube data)    | `sonare-piped-backend/` | Docker                     | 8090 API, 8091 proxy          |
+| Piped (YouTube data)    | `sonare-piped-host/`    | An Android phone in Termux | its own Funnel address        |
+| Piped locally (optional) | `sonare-piped-backend/` | Docker                    | 8090 API, 8091 proxy          |
 | Sonare API              | `sonare-backend/`       | Node 22 + Postgres + Redis | 3010                          |
 | Web app, desktop window | `sonare-frontend/desktop` | Node 22 (Vite, NeutralinoJS) | 5183 web, 5184 window     |
 | Android app             | `sonare-frontend/mobile`  | Node 22 + JDK 17 + Android SDK | Metro 8081              |
-| Piped on a phone (optional) | `sonare-piped-host/` | An Android phone in Termux | its own Funnel address |
 
 You only need the Android tools for the Android app, and the release tools only to make
-installable builds. In production the API and the web app run on Render and Piped runs at
-home behind Tailscale Funnel (see [Production](#8-production)), on this machine or on a spare
-phone ([sonare-piped-host/docs/HOSTING-PHONE.md](sonare-piped-host/docs/HOSTING-PHONE.md)).
+installable builds. In production the API and the web app run on Render, and Piped runs only on phones, each behind
+its own Tailscale Funnel address (see [sonare-piped-host/README.md](sonare-piped-host/README.md)).
+A development backend uses a phone too: set `PIPED_API_URL` to the phone's address and
+`PIPED_KEY` in `sonare-backend/.env`. Running Piped locally in Docker still works but is optional.
 
 ## 1. Install the software
 
@@ -194,7 +195,7 @@ One command pulls, reinstalls only what changed, builds, migrates and starts:
 
 ```bash
 ./update.sh             # development: everything, then ./run.sh all
-./update.sh prod        # production machine: Piped (+ Funnel); --be also runs the backend here
+./update.sh prod        # the old PC Piped (+ Funnel), now retired from production
 ```
 
 ```powershell
@@ -233,27 +234,14 @@ release needs the signing key in `~/.gradle/gradle.properties` (`SONARE_UPLOAD_*
 
 ## 8. Production
 
-- **Piped at home, published with Tailscale Funnel** (Linux, no sudo; a free Tailscale account):
-
-  ```bash
-  cd sonare-piped-backend
-  ./funnel.sh install     # downloads Tailscale, runs it as a user service, signs this machine in
-  ./funnel.sh up          # key-checking gate + Funnel; prints PIPED_API_URL and where PIPED_KEY is
-  loginctl enable-linger "$USER"   # keep it running after you log out
-  ```
-
-  On Windows, `.\funnel.ps1 install` installs the Tailscale app with winget and `.\funnel.ps1 up`
-  does the same as above. Moving Piped to another machine: see
-  `sonare-piped-backend/README.md` → "Moving Piped to another device".
-
-  While Funnel is on, Piped's stream URLs point at the Funnel address. A backend on the same
-  machine keeps `PIPED_API_URL=http://localhost:8090` and adds
-  `PIPED_LOCAL_PROXY_URL=http://localhost:8091` to `sonare-backend/.env`, so development keeps
-  working. `./funnel.sh down` makes Piped local-only again.
+- **Piped on phones only**: set a phone up with the Sonare Host app, following
+  [sonare-piped-host/README.md](sonare-piped-host/README.md) → "Run Piped on a new phone". Keep a
+  second phone on standby, because production has no other fallback. The PC setup
+  (`sonare-piped-backend/funnel.sh`) is retired from production.
 - **Backend and web on Render**, domain `sonare.vip` (API at `api.sonare.vip`). Production
   needs `NODE_ENV=production`, `APP_URL=https://sonare.vip`, `CORS_ORIGINS=https://sonare.vip`,
-  `JWT_SECRET`, `RESEND_API_KEY` (with `sonare.vip` verified in Resend), `PIPED_API_URL` and
-  `PIPED_KEY`. See `sonare-backend/.env.production.example` and `docs/TODO.md` → Deployment.
+  `JWT_SECRET`, `RESEND_API_KEY` (with `sonare.vip` verified in Resend), `PIPED_API_URL=off`
+  (phones only) and `PIPED_KEY`. See `sonare-backend/.env.production.example` and `docs/TODO.md` → Deployment.
 
 ## Troubleshooting
 
