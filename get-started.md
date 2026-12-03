@@ -10,9 +10,9 @@ it. Linux commands are for Ubuntu / Debian; Windows commands are for PowerShell 
 | ----------------------- | ----------------------- | -------------------------- | ----------------------------- |
 | Piped (YouTube data)    | `sonare-piped-host/`    | An Android phone in Termux | its own Funnel address        |
 | Piped locally (optional) | `sonare-piped-backend/` | Docker                    | 8090 API, 8091 proxy          |
-| Sonare API              | `sonare-backend/`       | Node 22 + Postgres + Redis | 3010                          |
-| Web app, desktop window | `sonare-frontend/desktop` | Node 22 (Vite, NeutralinoJS) | 5183 web, 5184 window     |
-| Android app             | `sonare-frontend/mobile`  | Node 22 + JDK 17 + Android SDK | Metro 8081              |
+| Sonare API              | `sonare-backend/`       | Node 24 + Postgres + Redis | 3010                          |
+| Web app, desktop window | `sonare-frontend/desktop` | Node 24 (Vite, NeutralinoJS) | 5183 web, 5184 window     |
+| Android app             | `sonare-frontend/mobile`  | Node 24 + JDK 17 + Android SDK | Metro 8081              |
 
 You only need the Android tools for the Android app, and the release tools only to make
 installable builds. In production the API and the web app run on Render, and Piped runs only on phones, each behind
@@ -41,11 +41,11 @@ A development backend uses a phone too: set `PIPED_API_URL` to the phone's addre
 sudo apt update
 sudo apt install -y git curl ca-certificates build-essential
 
-# Node 22 through nvm (the scripts load nvm themselves)
+# Node 24 through nvm (the scripts load nvm themselves)
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 source ~/.nvm/nvm.sh
-nvm install 22
-nvm alias default 22
+nvm install 24
+nvm alias default 24
 
 # Docker Engine + compose plugin, then use it without sudo (log out and back in after)
 curl -fsSL https://get.docker.com | sudo sh
@@ -102,8 +102,8 @@ winget install --id PostgreSQL.PostgreSQL.17 -e
 Open a new terminal, then:
 
 ```powershell
-nvm install 22
-nvm use 22
+nvm install 24
+nvm use 24
 ```
 
 - **Docker Desktop**: start it once and let it set up WSL 2 (it asks to reboot).

@@ -93,7 +93,7 @@ services:
         - desktop/e2e/**
     envVars:
       - key: NODE_VERSION
-        value: '22'
+        value: '24'
       # Render would otherwise npm install the repo root too (only git hooks live there).
       - key: SKIP_INSTALL_DEPS
         value: 'true'

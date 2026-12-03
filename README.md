@@ -78,7 +78,7 @@ git submodules, each with its own README.
 
 ## Quick start
 
-You'll need Node 22, Docker, and Postgres 17 + Redis 7 on localhost.
+You'll need Node 24, Docker, and Postgres 17 + Redis 7 on localhost.
 [get-started.md](get-started.md) lists every tool for Linux and Windows, with the commands.
 
 ```bash
