@@ -3,8 +3,9 @@
 #   git tag v1.2.0 && git push origin v1.2.0
 #
 # The tag is made on this repo, whose submodule pointers say which frontend commit is built.
-# The release carries the five fixed-name files the web intro page and the apps' update check
-# read (buildFE.sh `prod all` -> dist/releases/github/). The frontend's version files must
+# The release carries five files named sonare-v<version>.<ext>, which the web
+# intro page and the apps' update check find through the backend's GET /releases
+# (buildFE.sh `prod all` -> dist/releases/github/). The frontend's version files must
 # already say the tag's version (./release.sh writes them before tagging), so a local run,
 # sonare.vip and these builds agree; Android's versionCode follows from it (1.2.0 -> 1002000).
 # The notes are docs/release-notes/<tag>.md, else made from the commits (scripts/release-notes.sh);
@@ -130,8 +131,8 @@ jobs:
       - name: Check the release set
         run: |
           cd sonare-frontend/dist/releases/github
-          for f in sonare-android-arm64.apk sonare-linux-x64.AppImage sonare-linux-x64.deb \
-                   sonare-linux-x64.tar.gz sonare-windows-x64.exe; do
+          for f in .apk .AppImage .deb .tar.gz .exe; do
+            f="sonare-v$VERSION$f"
             [ -s "$f" ] || { echo "::error::$f was not built"; exit 1; }
           done
           ls -l

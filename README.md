@@ -30,9 +30,9 @@ your library in sync across all of them.
 
 | Platform | Built with                              | Get it                                             |
 | -------- | --------------------------------------- | -------------------------------------------------- |
-| Android  | React Native 0.87, native Kotlin player | `sonare-android-arm64.apk` from the latest release |
+| Android  | React Native 0.87, native Kotlin player | `sonare-vX.Y.Z.apk` from the release               |
 | Linux    | React 19 + Vite inside NeutralinoJS     | `.AppImage`, `.deb` or `.tar.gz` from the release  |
-| Windows  | React 19 + Vite inside NeutralinoJS     | `sonare-windows-x64.exe` from the release          |
+| Windows  | React 19 + Vite inside NeutralinoJS     | `sonare-vX.Y.Z.exe` from the release               |
 | Web      | The same React app, in the browser      | [sonare.vip](https://sonare.vip)                   |
 
 ## How it fits together
