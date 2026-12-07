@@ -54,6 +54,15 @@
         "dev"
       ],
       "port": 5185
+    },
+    {
+      "name": "sonare-web-built",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd sonare-frontend/desktop && exec npx vite preview --port 5186 --strictPort"
+      ],
+      "port": 5186
     }
   ]
 }
