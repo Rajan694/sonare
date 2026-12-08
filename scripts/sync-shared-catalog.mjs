@@ -20,6 +20,8 @@ const FILES = [
   'catalog/pipedTypes.ts',
   'catalog/streams.ts',
   'catalog/titleFixes.ts',
+  // The app languages, so the settings route and the emails accept the same codes.
+  'i18n/languages.ts',
 ];
 
 const header = (file) =>
