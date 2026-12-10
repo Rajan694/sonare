@@ -41,7 +41,7 @@ jobs:
       # appimagetool is itself an AppImage; runners have no FUSE.
       APPIMAGE_EXTRACT_AND_RUN: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           # The tags and the submodules' history, for the release notes.
@@ -72,7 +72,7 @@ jobs:
       - name: Release notes
         run: scripts/release-notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md" && cat "$RUNNER_TEMP/notes.md"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -80,7 +80,7 @@ jobs:
             sonare-frontend/desktop/package-lock.json
             sonare-frontend/mobile/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -88,12 +88,12 @@ jobs:
       # The default package list includes "tools", which current SDK repositories no longer
       # have, so sdkmanager fails. The NDK matches mobile/android/build.gradle's ndkVersion;
       # Gradle fetches the SDK platform itself (licenses are accepted here).
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools ndk;27.1.12297006
           log-accepted-android-sdk-licenses: false
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: appimagetool
         run: |
