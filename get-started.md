@@ -241,7 +241,7 @@ release needs the signing key in `~/.gradle/gradle.properties` (`SONARE_UPLOAD_*
 - **Backend and web on Render**, domain `sonare.vip` (API at `api.sonare.vip`). Production
   needs `NODE_ENV=production`, `APP_URL=https://sonare.vip`, `CORS_ORIGINS=https://sonare.vip`,
   `JWT_SECRET`, `RESEND_API_KEY` (with `sonare.vip` verified in Resend), `PIPED_API_URL=off`
-  (phones only) and `PIPED_KEY`. See `sonare-backend/.env.production.example` and `docs/TODO.md` → Deployment.
+  (phones only) and `PIPED_KEY`. See `sonare-backend/.env.production.example` and `sonare-piped-backend/HOSTING.md`.
 
 ## Troubleshooting
 

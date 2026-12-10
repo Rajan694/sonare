@@ -1,0 +1,10 @@
+version: 2
+# The root repo has no npm packages; each submodule has its own dependabot.yml.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

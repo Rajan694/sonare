@@ -62,6 +62,7 @@ if ($LASTEXITCODE -eq 0) {
 # ---- the frontend's version files ----
 
 $Fe = 'sonare-frontend'
+$Be = 'sonare-backend'
 $NeuConfig = 'desktop/neutralino.config.json'
 $Gradle = 'mobile/android/app/build.gradle'
 
@@ -71,46 +72,58 @@ $Code = [int]$Major * 1000000 + [int]$Minor * 1000 + [int]$Patch
 
 $FeSha = git rev-parse "HEAD:$Fe"
 function Get-FeFile([string]$File) { (git -C $Fe show "${FeSha}:$File" 2>$null) -join "`n" }
-$DesktopAt = [regex]::Match((Get-FeFile $NeuConfig), '(?m)^  "version": "([^"]*)",').Groups[1].Value
+$BeSha = git rev-parse "HEAD:$Be"
+$PkgVersion = '(?m)^  "version": "([^"]*)",'
+$DesktopAt = [regex]::Match((Get-FeFile $NeuConfig), $PkgVersion).Groups[1].Value
 $GradleText = Get-FeFile $Gradle
 $AndroidAt = [regex]::Match($GradleText, '(?m)^\s*versionName "([^"]*)"').Groups[1].Value
 $CodeAt = [regex]::Match($GradleText, '(?m)^\s*versionCode ([0-9]+)').Groups[1].Value
+$MobileAt = [regex]::Match((Get-FeFile 'mobile/package.json'), $PkgVersion).Groups[1].Value
+$BeAt = [regex]::Match(((git -C $Be show "${BeSha}:package.json" 2>$null) -join "`n"), $PkgVersion).Groups[1].Value
 
-if ($DesktopAt -ne $Version -or $AndroidAt -ne $Version -or $CodeAt -ne "$Code") {
-    Write-Host "The frontend this commit records says desktop/web $DesktopAt, Android $AndroidAt ($CodeAt),"
-    Write-Host "not $Version ($Code)."
+if ($DesktopAt -ne $Version -or $AndroidAt -ne $Version -or $CodeAt -ne "$Code" -or
+    $MobileAt -ne $Version -or $BeAt -ne $Version) {
+    Write-Host "The submodules this commit records say desktop/web $DesktopAt, Android $AndroidAt ($CodeAt),"
+    Write-Host "mobile package $MobileAt, backend $BeAt - not $Version ($Code)."
     if ($Dry) {
-        Write-Host "Dry run - .\release.ps1 $Version would write $Version into $Fe's version files and stop."
+        Write-Host "Dry run - .\release.ps1 $Version would write $Version into $Fe's and $Be's version files and stop."
         exit 1
     }
-    if (git -C $Fe status --porcelain --untracked-files=no) {
-        Write-Host "$Fe has uncommitted changes - commit or stash them, then run this again."
-        exit 1
+    foreach ($Repo in @($Fe, $Be)) {
+        if (git -C $Repo status --porcelain --untracked-files=no) {
+            Write-Host "$Repo has uncommitted changes - commit or stash them, then run this again."
+            exit 1
+        }
     }
-    # Only the first "version" (the package's own) in each JSON file; the lock file names it
+    # Only the first "version" (the package's own) in each JSON file; a lock file names it
     # twice: at the top and under "packages"."".
     $Utf8 = New-Object System.Text.UTF8Encoding($false)
     function Set-FirstMatch([string]$File, [string]$Pattern, [string]$Replacement) {
-        $Full = Join-Path (Join-Path $PSScriptRoot $Fe) $File
+        $Full = Join-Path $PSScriptRoot $File
         $Text = [IO.File]::ReadAllText($Full)
         $Text = ([regex]$Pattern).Replace($Text, $Replacement, 1)
         [IO.File]::WriteAllText($Full, $Text, $Utf8)
     }
-    foreach ($File in @($NeuConfig, 'desktop/package.json', 'desktop/package-lock.json')) {
-        Set-FirstMatch $File '(?m)^  "version": "[^"]*",' "  `"version`": `"$Version`","
+    Set-FirstMatch "$Fe/$NeuConfig" '(?m)^  "version": "[^"]*",' "  `"version`": `"$Version`","
+    foreach ($Dir in @("$Fe/desktop", "$Fe/mobile", $Be)) {
+        foreach ($File in @("$Dir/package.json", "$Dir/package-lock.json")) {
+            Set-FirstMatch $File '(?m)^  "version": "[^"]*",' "  `"version`": `"$Version`","
+        }
+        Set-FirstMatch "$Dir/package-lock.json" '(?m)^      "version": "[^"]*",' "      `"version`": `"$Version`","
     }
-    Set-FirstMatch 'desktop/package-lock.json' '(?m)^      "version": "[^"]*",' "      `"version`": `"$Version`","
-    Set-FirstMatch $Gradle '(?m)^([ \t]*)versionName "[^"]*"' "`${1}versionName `"$Version`""
-    Set-FirstMatch $Gradle '(?m)^([ \t]*)versionCode [0-9]+' "`${1}versionCode $Code"
+    Set-FirstMatch "$Fe/$Gradle" '(?m)^([ \t]*)versionName "[^"]*"' "`${1}versionName `"$Version`""
+    Set-FirstMatch "$Fe/$Gradle" '(?m)^([ \t]*)versionCode [0-9]+' "`${1}versionCode $Code"
+    foreach ($Repo in @($Fe, $Be)) {
+        Write-Host ''
+        Write-Host "Wrote $Version into $Repo (on $(git -C $Repo branch --show-current)):"
+        git -C $Repo status --short --untracked-files=no
+    }
     Write-Host ''
-    Write-Host "Wrote $Version into $Fe (on $(git -C $Fe branch --show-current)):"
-    git -C $Fe status --short --untracked-files=no
-    Write-Host ''
-    Write-Host "Next: commit them in $Fe, merge to main, point this repo's submodule at that commit,"
+    Write-Host "Next: commit them in $Fe and $Be, merge to main, point this repo's submodules at those commits,"
     Write-Host "commit and push, then run .\release.ps1 $Version again."
     exit 1
 }
-Write-Host "The frontend's version files say $Version."
+Write-Host "The frontend's and backend's version files say $Version."
 
 # The release builds what this commit records, so anything not committed would be left out,
 # and submodule commits that aren't on GitHub would fail the workflow's checkout.

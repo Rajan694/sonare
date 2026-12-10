@@ -1,0 +1,77 @@
+name: CI
+
+# Checks that need more than one submodule. Each submodule's own CI covers its lint and tests.
+on:
+  push:
+    branches: [main, generic-branch]
+  pull_request:
+
+jobs:
+  shared-catalog:
+    name: Backend copy of the shared catalog is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/sync-shared-catalog.mjs --check
+
+  shellcheck:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      # The runner has shellcheck. Errors only for now: the scripts have never been linted.
+      - run: git ls-files --recurse-submodules '*.sh' | xargs shellcheck -S error
+
+  e2e-smoke:
+    name: Desktop / web Playwright smoke
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            sonare-backend/package-lock.json
+            sonare-frontend/desktop/package-lock.json
+      # desktop/e2e/globalSetup.ts starts the backend (port 3099, .env.test) and Vite (5199) itself.
+      - name: Backend test database
+        working-directory: sonare-backend
+        env:
+          PGPASSWORD: postgres
+        run: |
+          sed 's#postgres://postgres:yourpassword@#postgres://postgres:postgres@#' .env.test.example > .env.test
+          npm ci
+          psql -h 127.0.0.1 -U postgres -c 'CREATE DATABASE sonare_test'
+          for f in drizzle/*.sql; do psql -h 127.0.0.1 -U postgres -d sonare_test -v ON_ERROR_STOP=1 -q -f "$f"; done
+      - run: npm ci
+        working-directory: sonare-frontend/desktop
+      # playwright.config.ts uses channel 'chrome' (Google Chrome, not Playwright's Chromium).
+      - run: npx playwright install --with-deps --force chrome
+        working-directory: sonare-frontend/desktop
+      - run: npm run test:e2e
+        working-directory: sonare-frontend/desktop

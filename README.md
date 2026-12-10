@@ -35,6 +35,14 @@ your library in sync across all of them.
 | Windows  | React 19 + Vite inside NeutralinoJS     | `sonare-vX.Y.Z.exe` from the release               |
 | Web      | The same React app, in the browser      | [sonare.vip](https://sonare.vip)                   |
 
+The apps come in 6 languages: English, Hindi, Spanish, Portuguese, Bengali and Punjabi.
+
+<p>
+<img src="sonare-frontend/desktop/public/landing/android-home-360.webp" width="180" alt="Android home">
+<img src="sonare-frontend/desktop/public/landing/linux-home-720.webp" width="360" alt="Linux home">
+<img src="sonare-frontend/desktop/public/landing/android-nowplaying-360.webp" width="180" alt="Android now playing">
+</p>
+
 ## How it fits together
 
 ```
@@ -44,7 +52,7 @@ your library in sync across all of them.
                                             ──► Resend     account email
                                             ──► LRCLIB     lyrics
                                             ──► Piped      YouTube data and audio
-                                                sonare-piped-backend (Docker)
+                                                sonare-piped-host (phones, Tailscale Funnel)
 ```
 
 The API turns Piped's YouTube data into Sonare's own catalog (tracks, albums, artists,
@@ -105,7 +113,7 @@ Every script has a PowerShell twin (`install.ps1`, `run.ps1`, …) that takes th
 
 | Script                               | What it does                                                                                                                                                         |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./install.sh [all\|piped\|be\|fe]`  | First-time setup: runs each project's installer. Creates the `.env` files and the database, installs packages, builds Piped                                          |
+| `./install.sh [all\|piped\|be\|fe]`  | First-time setup of the backend and frontend: `.env` files, the database, packages. `piped` builds the Docker Piped (dev only)                                       |
 | `./run.sh [all\|piped\|be\|fe]`      | Starts the parts for development, each in its own terminal. Closing the launcher stops them all                                                                      |
 | `./update.sh [dev\|prod] [--be]`     | Pulls every repo, reinstalls what changed, migrates, then starts things. `dev` runs `./run.sh all`. `prod` starts this machine's part of production (Piped + Funnel) |
 | `./build.sh <dev\|prod> <platforms>` | Builds installable apps into `sonare-frontend/dist/releases/` (`android`, `linux`, `windows`, `web`, `all`)                                                          |

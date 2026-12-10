@@ -13,7 +13,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 usage() {
     echo "Usage: ./install.sh [all|piped|be|fe]"
     echo ""
-    echo "  all     Install everything, in order (default)"
+    echo "  all     Install backend and frontend (Piped is docker-only; use ./install.sh piped)"
     echo "  piped   Piped backend only (docker images)"
     echo "  be      Sonare backend only (npm, .env, database migrations)"
     echo "  fe      Frontend only (npm for desktop/web and mobile)"
@@ -37,7 +37,6 @@ run_step() {
 
 case "$TARGET" in
     all)
-        run_step "Piped backend (docker)" sonare-piped-backend installPiped.sh
         run_step "Sonare backend"         sonare-backend       installBE.sh
         run_step "Frontend"               sonare-frontend      installFE.sh
         ;;

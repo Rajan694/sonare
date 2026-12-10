@@ -64,6 +64,18 @@ LINES="$(for path in sonare-frontend sonare-backend; do
     subjects "$path" | while read -r s; do line "$s"; done
 done | awk '!seen[$0]++')"
 
+# Report (stderr) the commit subjects dropped because they have no conventional
+# prefix; does not change what the notes write.
+DROPPED="$(for path in sonare-frontend sonare-backend; do
+    subjects "$path" | while read -r s; do
+        [[ "$s" =~ ^([a-z]+)(\(([^\)]*)\))?!?:\ .+$ ]] || echo "$s"
+    done
+done | awk '!seen[$0]++')"
+if [ -n "$DROPPED" ]; then
+    echo "release-notes: dropping commit subjects without a conventional prefix:" >&2
+    printf '%s\n' "$DROPPED" >&2
+fi
+
 section() {
     local items
     items="$(printf '%s\n' "$LINES" | sed -n "s/^\\($2\\) - /- /p")"

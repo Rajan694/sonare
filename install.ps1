@@ -35,7 +35,6 @@ function Invoke-Step($Name, $Dir, $Script) {
 
 switch ($Target) {
     'all' {
-        Invoke-Step "Piped backend (docker)" sonare-piped-backend installPiped.ps1
         Invoke-Step "Sonare backend"         sonare-backend       installBE.ps1
         Invoke-Step "Frontend"               sonare-frontend      installFE.ps1
     }

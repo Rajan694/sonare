@@ -61,6 +61,7 @@ fi
 # ---- the frontend's version files ----
 
 FE=sonare-frontend
+BE=sonare-backend
 NEU_CONFIG=desktop/neutralino.config.json
 GRADLE=mobile/android/app/build.gradle
 
@@ -76,36 +77,50 @@ fe_file() { git -C "$FE" show "$FE_SHA:$1" 2>/dev/null; }
 DESKTOP_AT="$(fe_file "$NEU_CONFIG" | sed -n 's/^  "version": "\(.*\)",$/\1/p' | head -1)"
 ANDROID_AT="$(fe_file "$GRADLE" | sed -n 's/^\s*versionName "\(.*\)"$/\1/p' | head -1)"
 CODE_AT="$(fe_file "$GRADLE" | sed -n 's/^\s*versionCode \([0-9]*\)$/\1/p' | head -1)"
+MOBILE_AT="$(fe_file mobile/package.json | sed -n 's/^  "version": "\(.*\)",$/\1/p' | head -1)"
+BE_SHA="$(git rev-parse "HEAD:$BE")"
+BE_AT="$(git -C "$BE" show "$BE_SHA:package.json" 2>/dev/null | sed -n 's/^  "version": "\(.*\)",$/\1/p' | head -1)"
 CODE="$(version_code "$VERSION")"
 
-if [ "$DESKTOP_AT" != "$VERSION" ] || [ "$ANDROID_AT" != "$VERSION" ] || [ "$CODE_AT" != "$CODE" ]; then
-    echo "The frontend this commit records says desktop/web $DESKTOP_AT, Android $ANDROID_AT ($CODE_AT),"
-    echo "not $VERSION ($CODE)."
+if [ "$DESKTOP_AT" != "$VERSION" ] || [ "$ANDROID_AT" != "$VERSION" ] || [ "$CODE_AT" != "$CODE" ] \
+    || [ "$MOBILE_AT" != "$VERSION" ] || [ "$BE_AT" != "$VERSION" ]; then
+    echo "The submodules this commit records say desktop/web $DESKTOP_AT, Android $ANDROID_AT ($CODE_AT),"
+    echo "mobile package $MOBILE_AT, backend $BE_AT - not $VERSION ($CODE)."
     if [ "$DRY" = "1" ]; then
-        echo "Dry run - ./release.sh $VERSION would write $VERSION into $FE's version files and stop."
+        echo "Dry run - ./release.sh $VERSION would write $VERSION into $FE's and $BE's version files and stop."
         exit 1
     fi
-    if [ -n "$(git -C "$FE" status --porcelain --untracked-files=no)" ]; then
-        echo "$FE has uncommitted changes - commit or stash them, then run this again."
-        exit 1
-    fi
+    for repo in "$FE" "$BE"; do
+        if [ -n "$(git -C "$repo" status --porcelain --untracked-files=no)" ]; then
+            echo "$repo has uncommitted changes - commit or stash them, then run this again."
+            exit 1
+        fi
+    done
+    # A package-lock.json names the package's version twice: at the top and under "packages"."".
+    bump_npm() {
+        sed -i "0,/^  \"version\": \".*\",$/s//  \"version\": \"$VERSION\",/" "$1/package.json"
+        sed -i "0,/^  \"version\": \".*\",$/s//  \"version\": \"$VERSION\",/; 0,/^      \"version\": \".*\",$/s//      \"version\": \"$VERSION\",/" "$1/package-lock.json"
+    }
     (
         cd "$FE"
-        sed -i "0,/^  \"version\": \".*\",$/s//  \"version\": \"$VERSION\",/" "$NEU_CONFIG" desktop/package.json
-        # The lock file names the package's version twice: at the top and under "packages"."".
-        sed -i "0,/^  \"version\": \".*\",$/s//  \"version\": \"$VERSION\",/; 0,/^      \"version\": \".*\",$/s//      \"version\": \"$VERSION\",/" desktop/package-lock.json
+        sed -i "0,/^  \"version\": \".*\",$/s//  \"version\": \"$VERSION\",/" "$NEU_CONFIG"
+        bump_npm desktop
+        bump_npm mobile
         sed -i -e "s/^\(\s*\)versionName \".*\"$/\1versionName \"$VERSION\"/" \
                -e "s/^\(\s*\)versionCode [0-9]*$/\1versionCode $CODE/" "$GRADLE"
     )
+    bump_npm "$BE"
+    for repo in "$FE" "$BE"; do
+        echo ""
+        echo "Wrote $VERSION into $repo (on $(git -C "$repo" branch --show-current)):"
+        git -C "$repo" status --short --untracked-files=no
+    done
     echo ""
-    echo "Wrote $VERSION into $FE (on $(git -C "$FE" branch --show-current)):"
-    git -C "$FE" status --short --untracked-files=no
-    echo ""
-    echo "Next: commit them in $FE, merge to main, point this repo's submodule at that commit,"
+    echo "Next: commit them in $FE and $BE, merge to main, point this repo's submodules at those commits,"
     echo "commit and push, then run ./release.sh $VERSION again."
     exit 1
 fi
-echo "The frontend's version files say $VERSION."
+echo "The frontend's and backend's version files say $VERSION."
 
 # The release builds what this commit records, so anything not committed would be left out,
 # and submodule commits that aren't on GitHub would fail the workflow's checkout.

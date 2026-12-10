@@ -1,2 +1,6 @@
 forReference/*
 .neon
+
+# Agent skills installed locally (npx skills); not part of the project.
+/.claude/skills/
+/skills-lock.json
