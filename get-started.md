@@ -127,7 +127,8 @@ set `ANDROID_HOME` to `%LOCALAPPDATA%\Android\Sdk` (System Properties → Enviro
 Variables) and add `%ANDROID_HOME%\platform-tools` to `Path`.
 
 Installable Linux packages (.deb, .AppImage) can only be built on Linux; Windows builds the
-Windows .exe and the Android APK.
+Windows .exe and the Android APK. The Windows setup (-setup.exe) needs NSIS's `makensis`, on
+either system (`sudo apt install nsis`, or `winget install NSIS.NSIS`).
 
 ## 2. Get the code
 

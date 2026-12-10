@@ -32,7 +32,7 @@ your library in sync across all of them.
 | -------- | --------------------------------------- | -------------------------------------------------- |
 | Android  | React Native 0.87, native Kotlin player | `sonare-vX.Y.Z.apk` from the release               |
 | Linux    | React 19 + Vite inside NeutralinoJS     | `.AppImage`, `.deb` or `.tar.gz` from the release  |
-| Windows  | React 19 + Vite inside NeutralinoJS     | `sonare-vX.Y.Z.exe` from the release               |
+| Windows  | React 19 + Vite inside NeutralinoJS     | `sonare-vX.Y.Z-setup.exe` (or the portable `.exe`) |
 | Web      | The same React app, in the browser      | [sonare.vip](https://sonare.vip)                   |
 
 The apps come in 6 languages: English, Hindi, Spanish, Portuguese, Bengali and Punjabi.

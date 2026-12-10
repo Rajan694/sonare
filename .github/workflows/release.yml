@@ -3,7 +3,8 @@
 #   git tag v1.2.0 && git push origin v1.2.0
 #
 # The tag is made on this repo, whose submodule pointers say which frontend commit is built.
-# The release carries five files named sonare-v<version>.<ext>, which the web
+# The release carries six files named sonare-v<version><ext> (.apk, .AppImage, .deb, .tar.gz,
+# .exe and the Windows -setup.exe), which the web
 # intro page and the apps' update check find through the backend's GET /releases
 # (buildFE.sh `prod all` -> dist/releases/github/). The frontend's version files must
 # already say the tag's version (./release.sh writes them before tagging), so a local run,
@@ -100,6 +101,9 @@ jobs:
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           sudo chmod +x /usr/local/bin/appimagetool
 
+      - name: NSIS, for the Windows setup
+        run: sudo apt-get update -q && sudo apt-get install -yq nsis
+
       - name: Packages and the Neutralino binaries
         run: |
           (cd sonare-frontend/desktop && npm ci && npx neu update)
@@ -131,7 +135,7 @@ jobs:
       - name: Check the release set
         run: |
           cd sonare-frontend/dist/releases/github
-          for f in .apk .AppImage .deb .tar.gz .exe; do
+          for f in .apk .AppImage .deb .tar.gz .exe -setup.exe; do
             f="sonare-v$VERSION$f"
             [ -s "$f" ] || { echo "::error::$f was not built"; exit 1; }
           done
