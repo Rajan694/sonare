@@ -22,6 +22,8 @@ const FILES = [
   'catalog/titleFixes.ts',
   // The app languages, so the settings route and the emails accept the same codes.
   'i18n/languages.ts',
+  // The theme ids, so the settings route accepts the same ones.
+  'theme/ids.ts',
 ];
 
 const header = (file) =>
