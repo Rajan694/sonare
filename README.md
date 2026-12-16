@@ -177,6 +177,7 @@ Windows releases are signed through SignPath. Free code signing provided by
 Every release is built from this repository by the GitHub Actions release workflow
 ([.github/workflows/release.yml](.github/workflows/release.yml)), and each signing request is
 approved by hand. Privacy policy: <https://sonare.vip/privacy>.
+The same policy is on [sonare.vip](https://sonare.vip/#code-signing), and every release page links here.
 
 ## Licence
 

@@ -236,8 +236,20 @@ jobs:
           sys.exit(0 if size else f'::error::{sys.argv[1]} is not signed')
           PY
           done
-          # SignPath Foundation asks every release page to carry this line.
-          printf '\n%s\n' 'Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)' >> "$RUNNER_TEMP/notes.md"
+
+      # SignPath Foundation asks every release page to carry its code signing line; the policy
+      # link goes on every release, signed or not.
+      - name: Code signing policy into the release notes
+        env:
+          SIGNED: ${{ steps.signing.outputs.on }}
+        run: |
+          policy="[Code signing policy](https://github.com/$GITHUB_REPOSITORY#code-signing-policy)"
+          if [ "$SIGNED" = "true" ]; then
+            line="Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). $policy"
+          else
+            line="The Windows files in this release are not signed yet: free code signing by [SignPath Foundation](https://signpath.org) is applied for. $policy"
+          fi
+          printf '\n%s\n' "$line" >> "$RUNNER_TEMP/notes.md"
 
       - name: Check the release set
         run: |
