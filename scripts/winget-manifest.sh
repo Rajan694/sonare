@@ -29,7 +29,7 @@ ID="rajankumar.sonare"
 PUBLISHER="Rajan Kumar"
 REPO="https://github.com/Rajan694/sonare"
 URL="$REPO/releases/download/v$VERSION/sonare-v$VERSION-setup.exe"
-MANIFEST_VERSION="1.10.0"
+MANIFEST_VERSION="1.28.0"
 SCHEMA="https://aka.ms/winget-manifest"
 
 if [ -n "$LOCAL_SETUP" ]; then
