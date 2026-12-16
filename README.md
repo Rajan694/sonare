@@ -1,7 +1,7 @@
 # Sonare
 
-**A music player for Android, Linux, Windows and the web.** Sonare streams music from YouTube
-without ads or tracking. It also plays the music files already on your device, and it keeps
+**A music player for Android, Linux, Windows and the web.** Sonare streams music without ads
+or tracking. It also plays the music files already on your device, and it keeps
 your library in sync across all of them.
 
 [Website](https://sonare.vip) · [Download](https://github.com/Rajan694/sonare/releases/latest) ·
@@ -11,9 +11,8 @@ your library in sync across all of them.
 
 ## What it does
 
-- **Streams YouTube music:** songs, albums, artists and playlists, without ads. The desktop
-  and Android apps fetch from YouTube themselves, from your own IP, using
-  [youtubei.js](https://github.com/LuanRT/YouTube.js). The web app, and the other apps when
+- **Streams music:** songs, albums, artists and playlists, without ads. The desktop and
+  Android apps fetch songs themselves, from your own IP. The web app, and the other apps when
   that fails, go through Sonare's own private [Piped](https://github.com/TeamPiped/Piped)
   instance.
 - **Plays files on your device** next to streamed music, in the same queue and player.
@@ -33,6 +32,9 @@ your library in sync across all of them.
 | Android  | React Native 0.87, native Kotlin player | `sonare-vX.Y.Z.apk` from the release               |
 | Linux    | React 19 + Vite inside NeutralinoJS     | `.AppImage`, `.deb` or `.tar.gz` from the release  |
 | Windows  | React 19 + Vite inside NeutralinoJS     | `sonare-vX.Y.Z-setup.exe` (or the portable `.exe`) |
+
+Windows needs the Microsoft Edge WebView2 Runtime. Windows 11 has it; the setup offers its
+download page on a PC without it, and `winget` installs it with Sonare.
 | Web      | The same React app, in the browser      | [sonare.vip](https://sonare.vip)                   |
 
 The apps come in 6 languages: English, Hindi, Spanish, Portuguese, Bengali and Punjabi.
@@ -51,20 +53,20 @@ The apps come in 6 languages: English, Hindi, Spanish, Portuguese, Bengali and P
  Web app ─────┘    sonare-backend          ──► Redis      cache, rate limits
                                             ──► Resend     account email
                                             ──► LRCLIB     lyrics
-                                            ──► Piped      YouTube data and audio
+                                            ──► Piped      music data and audio
                                                 sonare-piped-host (phones, Tailscale Funnel)
 ```
 
-The API turns Piped's YouTube data into Sonare's own catalog (tracks, albums, artists,
-playlists) and relays the audio. Piped is never exposed to the apps. The desktop window and the
-Android app can also fetch YouTube directly (youtubei.js), and fall back to the API.
+The API turns Piped's data into Sonare's own catalog (tracks, albums, artists, playlists) and
+relays the audio. Piped is never exposed to the apps. The desktop window and the Android app
+can also fetch songs directly, and fall back to the API.
 
 | Where                      | Sonare API                | Database / cache                 | Piped                                           |
 | -------------------------- | ------------------------- | -------------------------------- | ----------------------------------------------- |
 | Development (your machine) | `localhost:3010`          | local Postgres 17 + Redis 7      | a hosting phone's Funnel address (or local Docker) |
 | Production                 | Render (`api.sonare.vip`) | Neon Postgres + Render Key Value | Android phones ([sonare-piped-host](sonare-piped-host/README.md)), each published with Tailscale Funnel |
 
-Piped runs on a home connection because YouTube blocks datacenter IPs.
+Piped runs on a home connection because its sources block datacenter IPs.
 
 ## Repository layout
 
@@ -148,7 +150,7 @@ node scripts/sync-shared-catalog.mjs --check   # exit 1 if a copy is out of date
 | [sonare-frontend/README.md](sonare-frontend/README.md)                 | Both apps: install, run, build, configuration, checks                               |
 | [sonare-frontend/desktop/README.md](sonare-frontend/desktop/README.md) | The desktop/web app's layout and NeutralinoJS details                               |
 | [sonare-frontend/mobile/README.md](sonare-frontend/mobile/README.md)   | The Android app: setup, layout, native modules                                      |
-| [sonare-piped-backend/README.md](sonare-piped-backend/README.md)       | Piped: settings, what to do when YouTube breaks something                           |
+| [sonare-piped-backend/README.md](sonare-piped-backend/README.md)       | Piped: settings, what to do when its source breaks something                        |
 | [sonare-piped-backend/HOSTING.md](sonare-piped-backend/HOSTING.md)     | Running Piped: up, down, update, Funnel for Render, moving devices, troubleshooting |
 | [sonare-piped-host/docs/HOSTING-PHONE.md](sonare-piped-host/docs/HOSTING-PHONE.md) | Hosting Piped on a phone instead: setup, moving between phones, Android traps |
 
@@ -162,6 +164,19 @@ the plan disagree.
 - Push the submodules first, then bump their pointers in this repo.
 - Render deploys `main` after its GitHub checks pass. A `v*` tag (`./release.sh`) publishes new
   app builds.
+
+## Code signing policy
+
+Windows releases are signed through SignPath. Free code signing provided by
+[SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+(Applied for; releases before the approval ship unsigned.)
+
+- Committers and reviewers: [Rajan Kumar](https://github.com/Rajan694)
+- Approvers: [Rajan Kumar](https://github.com/Rajan694)
+
+Every release is built from this repository by the GitHub Actions release workflow
+([.github/workflows/release.yml](.github/workflows/release.yml)), and each signing request is
+approved by hand. Privacy policy: <https://sonare.vip/privacy>.
 
 ## Licence
 

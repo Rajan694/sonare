@@ -8,7 +8,7 @@ it. Linux commands are for Ubuntu / Debian; Windows commands are for PowerShell 
 
 | Part                    | Folder                  | Runs on                    | Port(s)                       |
 | ----------------------- | ----------------------- | -------------------------- | ----------------------------- |
-| Piped (YouTube data)    | `sonare-piped-host/`    | An Android phone in Termux | its own Funnel address        |
+| Piped (music data)      | `sonare-piped-host/`    | An Android phone in Termux | its own Funnel address        |
 | Piped locally (optional) | `sonare-piped-backend/` | Docker                    | 8090 API, 8091 proxy          |
 | Sonare API              | `sonare-backend/`       | Node 24 + Postgres + Redis | 3010                          |
 | Web app, desktop window | `sonare-frontend/desktop` | Node 24 (Vite, NeutralinoJS) | 5183 web, 5184 window     |

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "sonare-exe" (project sonare): paste it into SignPath
+     (Project -> Artifact configurations, slug sonare-exe). The release workflow uploads
+     Sonare.exe alone, and upload-artifact zips it, so the root is a zip file.
+     SignPath Foundation requires product name and version on every signed file. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="Sonare.exe" product-name="Sonare" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

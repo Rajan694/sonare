@@ -17,6 +17,15 @@
 #   SONARE_UPLOAD_STORE_PASSWORD   the keystore password
 #   SONARE_UPLOAD_KEY_ALIAS        the key alias (sonare)
 #   SONARE_UPLOAD_KEY_PASSWORD     the key password
+#
+# Windows signing (SignPath Foundation, free for open source) is on once these exist; without
+# them the .exe and the setup ship unsigned, as before. Artifact configs: .github/signpath/.
+#   secret   SIGNPATH_API_TOKEN        a SignPath user's API token (submitter on the project)
+#   variable SIGNPATH_ORGANIZATION_ID  the SignPath organization id
+#   variable SIGNPATH_PROJECT_SLUG     optional, default "sonare"
+#   variable SIGNPATH_POLICY_SLUG      optional, default "release-signing"
+# The project's two artifact configurations are .github/signpath/*.xml (slugs sonare-exe and
+# sonare-setup). Each request waits for someone to approve it in SignPath.
 
 name: Release
 
@@ -26,6 +35,8 @@ on:
 
 permissions:
   contents: write
+  # SignPath fetches the uploaded artifacts with the workflow's token.
+  actions: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -34,7 +45,8 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Signing waits for a person to approve each request in SignPath.
+    timeout-minutes: 180
     env:
       # The web bundle in `all` is built for production too.
       VITE_API_BASE_PROD: https://api.sonare.vip/api/v1
@@ -131,6 +143,101 @@ jobs:
 
       - name: Build every platform
         run: ./build.sh prod all "$VERSION"
+
+      # Windows signing. Sonare.exe first, so the setup built around it installs a signed app,
+      # then the setup itself. SignPath checks both carry product name "Sonare" and this version
+      # (neutralino.config.json and windows-setup.nsi set them).
+      - name: Windows signing on?
+        id: signing
+        env:
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ORG" ]; then
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No SignPath token or organization id: the Windows files ship unsigned"
+            exit 0
+          fi
+          echo "on=true" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/sign/exe" "$RUNNER_TEMP/sign/setup"
+          cp "sonare-frontend/dist/releases/github/sonare-v$VERSION.exe" "$RUNNER_TEMP/sign/exe/Sonare.exe"
+
+      - name: Upload Sonare.exe for signing
+        id: upload-exe
+        if: steps.signing.outputs.on == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-exe
+          path: ${{ runner.temp }}/sign/exe/Sonare.exe
+          retention-days: 1
+
+      - name: Sign Sonare.exe
+        if: steps.signing.outputs.on == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'sonare' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: sonare-exe
+          github-artifact-id: ${{ steps.upload-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: ${{ runner.temp }}/signed/exe
+          parameters: |
+            version: ${{ toJSON(env.VERSION) }}
+
+      - name: The setup, around the signed Sonare.exe
+        if: steps.signing.outputs.on == 'true'
+        run: |
+          cp "$RUNNER_TEMP/signed/exe/Sonare.exe" "sonare-frontend/dist/releases/github/sonare-v$VERSION.exe"
+          sonare-frontend/desktop/installer/make-setup.sh "$VERSION" \
+            "$RUNNER_TEMP/signed/exe/Sonare.exe" "$RUNNER_TEMP/sign/setup/Sonare-setup.exe"
+
+      - name: Upload the setup for signing
+        id: upload-setup
+        if: steps.signing.outputs.on == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-setup
+          path: ${{ runner.temp }}/sign/setup/Sonare-setup.exe
+          retention-days: 1
+
+      - name: Sign the setup
+        if: steps.signing.outputs.on == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'sonare' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: sonare-setup
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: ${{ runner.temp }}/signed/setup
+          parameters: |
+            version: ${{ toJSON(env.VERSION) }}
+
+      - name: Signed files into the release
+        if: steps.signing.outputs.on == 'true'
+        run: |
+          gh="sonare-frontend/dist/releases/github"
+          cp "$RUNNER_TEMP/signed/setup/Sonare-setup.exe" "$gh/sonare-v$VERSION-setup.exe"
+          # A signed PE file has a certificate table (data directory 4) that isn't empty.
+          for f in "$gh/sonare-v$VERSION.exe" "$gh/sonare-v$VERSION-setup.exe"; do
+            python3 - "$f" <<'PY'
+          import struct, sys
+          d = open(sys.argv[1], 'rb').read()
+          pe = struct.unpack_from('<I', d, 0x3C)[0]
+          magic = struct.unpack_from('<H', d, pe + 24)[0]
+          dirs = pe + 24 + (96 if magic == 0x10B else 112)
+          size = struct.unpack_from('<I', d, dirs + 4 * 8 + 4)[0]
+          sys.exit(0 if size else f'::error::{sys.argv[1]} is not signed')
+          PY
+          done
+          # SignPath Foundation asks every release page to carry this line.
+          printf '\n%s\n' 'Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)' >> "$RUNNER_TEMP/notes.md"
 
       - name: Check the release set
         run: |
