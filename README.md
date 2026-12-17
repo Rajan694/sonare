@@ -5,7 +5,7 @@ or tracking. It also plays the music files already on your device, and it keeps
 your library in sync across all of them.
 
 [Website](https://sonare.vip) · [Download](https://github.com/Rajan694/sonare/releases/latest) ·
-[Get started](get-started.md) · [Deployment](docs/DEPLOYMENT.md) · [TODO](docs/TODO.md)
+[Get started](get-started.md) · [Deployment](docs/DEPLOYMENT.md)
 
 ---
 
@@ -145,7 +145,6 @@ node scripts/sync-shared-catalog.mjs --check   # exit 1 if a copy is out of date
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [get-started.md](get-started.md)                                       | Setting up a fresh Linux or Windows machine, step by step                           |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                               | Production: Render, Neon, Funnel, how a change ships, releasing the apps            |
-| [docs/TODO.md](docs/TODO.md)                                           | Open work and known risks                                                           |
 | [sonare-backend/README.md](sonare-backend/README.md)                   | The API: environment variables, scripts, admin, Docker production stack             |
 | [sonare-frontend/README.md](sonare-frontend/README.md)                 | Both apps: install, run, build, configuration, checks                               |
 | [sonare-frontend/desktop/README.md](sonare-frontend/desktop/README.md) | The desktop/web app's layout and NeutralinoJS details                               |

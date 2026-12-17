@@ -239,7 +239,7 @@ jobs:
 
       # SignPath Foundation asks every release page to carry its code signing line; the policy
       # link goes on every release, signed or not.
-      - name: Code signing policy into the release notes
+      - name: Code signing policy and website link into the release notes
         env:
           SIGNED: ${{ steps.signing.outputs.on }}
         run: |
@@ -250,6 +250,8 @@ jobs:
             line="The Windows files in this release are not signed yet: free code signing by [SignPath Foundation](https://signpath.org) is applied for. $policy"
           fi
           printf '\n%s\n' "$line" >> "$RUNNER_TEMP/notes.md"
+          # A link from every release page helps search engines find the website.
+          printf '\n%s\n' "Website and web app: [sonare.vip](https://sonare.vip)" >> "$RUNNER_TEMP/notes.md"
 
       - name: Check the release set
         run: |
