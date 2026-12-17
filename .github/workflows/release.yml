@@ -244,8 +244,7 @@ jobs:
           SIGNED: ${{ steps.signing.outputs.on }}
         run: |
           if [ "$SIGNED" = "true" ]; then
-            policy="[Code signing policy](https://github.com/$GITHUB_REPOSITORY#code-signing-policy)"
-            line="Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). $policy"
+            line="Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)."
             printf '\n%s\n' "$line" >> "$RUNNER_TEMP/notes.md"
           fi
           # A link from every release page helps search engines find the website.

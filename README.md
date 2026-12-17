@@ -164,20 +164,6 @@ the plan disagree.
 - Render deploys `main` after its GitHub checks pass. A `v*` tag (`./release.sh`) publishes new
   app builds.
 
-## Code signing policy
-
-Windows releases are signed through SignPath. Free code signing provided by
-[SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-(Applied for; releases before the approval ship unsigned.)
-
-- Committers and reviewers: [Rajan Kumar](https://github.com/Rajan694)
-- Approvers: [Rajan Kumar](https://github.com/Rajan694)
-
-Every release is built from this repository by the GitHub Actions release workflow
-([.github/workflows/release.yml](.github/workflows/release.yml)), and each signing request is
-approved by hand. Privacy policy: <https://sonare.vip/privacy>.
-The same policy is on [sonare.vip](https://sonare.vip/#code-signing), and every release page links here.
-
 ## Licence
 
 MIT for this repo, the backend and the frontend; see [LICENSE](LICENSE).
