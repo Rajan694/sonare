@@ -12,7 +12,7 @@
 # The notes are docs/release-notes/<tag>.md, else made from the commits (scripts/release-notes.sh);
 # the apps show them under Settings -> About -> "What's new".
 #
-# Repository secrets (Settings -> Secrets and variables -> Actions), see docs/DEPLOYMENT.md:
+# Repository secrets (Settings -> Secrets and variables -> Actions):
 #   ANDROID_KEYSTORE_BASE64        base64 of ~/.gradle/sonare-upload.keystore
 #   SONARE_UPLOAD_STORE_PASSWORD   the keystore password
 #   SONARE_UPLOAD_KEY_ALIAS        the key alias (sonare)
@@ -129,7 +129,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.SONARE_UPLOAD_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::The Android signing secrets are missing (see docs/DEPLOYMENT.md)"
+            echo "::error::The Android signing secrets are missing (listed at the top of release.yml)"
             exit 1
           fi
           mkdir -p ~/.gradle

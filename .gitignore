@@ -1,6 +1,11 @@
 forReference/*
 .neon
 
-# Agent skills installed locally (npx skills); not part of the project.
-/.claude/skills/
+# Claude Code's local config and agent skills (npx skills); not part of the project.
+/.claude/
 /skills-lock.json
+
+# Kept on this machine only: the production runbook and the app-store listing material.
+/docs/DEPLOYMENT.md
+/docs/STORE-LISTING.md
+/docs/store-listing/

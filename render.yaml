@@ -7,7 +7,7 @@
 # Not here: Postgres is on Neon (DATABASE_URL), and Piped runs on phones (sonare-piped-host),
 # each behind its own Tailscale Funnel address. The phones register with the API (PIPED_KEY);
 # PIPED_API_URL is off, so there is no other fallback. Both services deploy from `main` once that
-# commit's GitHub checks pass. See docs/DEPLOYMENT.md.
+# commit's GitHub checks pass.
 # Schema: https://render.com/schema/render.yaml.json
 
 services:
