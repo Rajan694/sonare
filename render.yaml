@@ -21,7 +21,10 @@ services:
     region: singapore
     dockerfilePath: ./Dockerfile
     # The image applies pending migrations, then serves (see the Dockerfile's CMD).
-    healthCheckPath: /api/v1/healthz
+    # /ping touches no database: Render calls it every few seconds while the instance is awake,
+    # and /healthz's query would keep Neon's compute awake with it (186 CU-h a month around the
+    # clock, against the free 100).
+    healthCheckPath: /api/v1/ping
     domains:
       - api.sonare.vip
     buildFilter:

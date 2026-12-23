@@ -102,7 +102,7 @@ retired from production on 2026-11-29.
 - **Each phone has its own Funnel address**, `https://sonare-host-<name>.tailb61775.ts.net`.
 - **Phones tell the backend about themselves.** They send signed `register`, `claim` and
   `release` requests to `/api/v1/piped-hosts/*`, signed with the same `PIPED_KEY`. They send them
-  only when their state changes, so the free instance can still sleep.
+  only when their state changes, which keeps the API's background traffic small.
 - **How the backend picks a host:**
   1. the active phone;
   2. healthy standby phones, unmetered first, then by priority;
@@ -153,9 +153,16 @@ the release builds.
 
 ## Free-plan limits to keep in mind
 
-- The API sleeps after 15 minutes without traffic; the first request then takes 30–60 s. The
-  Android and desktop apps fetch YouTube themselves, so mostly the web app and sign-in feel it.
-  Upgrading `sonare-api` to `starter` in `render.yaml` removes the sleep.
+- The API would sleep after 15 minutes without traffic, and the first request would then take
+  30–60 s. It keeps itself awake instead: after 12 idle minutes (`KEEP_ALIVE_IDLE_MINUTES`) it
+  calls its own `/api/v1/ping` through Render's public address (`RENDER_EXTERNAL_URL`, or
+  `KEEP_ALIVE_URL`; `off` turns it off). Running all month uses 744 of the workspace's 750 free
+  instance hours, so a second free web service would run both out before the month ends, and
+  Render then stops them until the 1st.
+- `/api/v1/ping` (Render's health check, every few seconds) touches no database and isn't counted
+  in the request stats. Anything that queries Neon every few minutes would keep its compute awake
+  around the clock (about 186 CU-h a month against the free 100), so background jobs that touch
+  the database run hours apart (telemetry pruning every 6 h).
 - Key Value keeps everything in memory only; a restart empties the cache, which is fine.
 - Neon suspends the database after a few idle minutes; the first query then takes ~0.5 s. Free
   storage is 0.5 GB.
