@@ -105,7 +105,14 @@ services:
       - key: VITE_API_BASE_PROD
         value: https://api.sonare.vip/api/v1
     routes:
-      # A single-page app: every path (/home, /admin, /verify-email ...) is index.html.
+      # Prerendered with its own title and canonical url (desktop/src/prerender.tsx).
+      - type: rewrite
+        source: /privacy
+        destination: /privacy.html
+      - type: rewrite
+        source: /privacy/
+        destination: /privacy.html
+      # A single-page app: every other path (/home, /admin, /verify-email ...) is index.html.
       - type: rewrite
         source: /*
         destination: /index.html
@@ -119,6 +126,11 @@ services:
       - path: /*
         name: X-Frame-Options
         value: DENY
+      # Keeps the web app out of search results. robots.txt must not block /home, or crawlers
+      # never see this header.
+      - path: /home
+        name: X-Robots-Tag
+        value: noindex
       # Vite names these by content hash, so they never change.
       - path: /assets/*
         name: Cache-Control
