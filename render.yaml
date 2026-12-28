@@ -66,6 +66,11 @@ services:
         value: "off"
       - key: PIPED_KEY
         sync: false
+      # Telegram messages when Piped goes down and comes back; the bot of the CI notifications.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
       - key: RELEASES_REPO
         value: Rajan694/sonare
       # Optional: a fine-grained token with no permissions lifts GitHub's 60 calls an hour,
